@@ -19,17 +19,22 @@
 
     const kotlovi = zapis.kotlovi && zapis.kotlovi.length ? zapis.kotlovi : [{}];
     const N = kotlovi.length;
-    // redoslijed stranica: 1, (2,3) × N, 4
-    const plan = [0];
-    for (let i = 0; i < N; i++) plan.push(1, 2);
-    plan.push(3);
+    // stranice predloška: 1 = uvod i odjeljak 1, zatim blok kotla (odjeljci 2–4), zatim završna stranica
+    const T = tpl.getPageCount();
+    const kPrva = pozicije["K:2:s"][2], kZadnja = pozicije["N:s"][2] - 1, kBroj = kZadnja - kPrva + 1;
+    const plan = [];
+    for (let s = 1; s < kPrva; s++) plan.push(s - 1);
+    for (let i = 0; i < N; i++) for (let s = kPrva; s <= kZadnja; s++) plan.push(s - 1);
+    for (let s = kZadnja + 1; s <= T; s++) plan.push(s - 1);
     // svaka stranica se kopira zasebno, da ponovljene stranice kotla ne dijele isti sadržaj
     for (const idx of plan) { const [pg] = await doc.copyPages(tpl, [idx]); doc.addPage(pg); }
     const pages = doc.getPages();
     const ukupno = pages.length;
 
-    // izlazna stranica za oznaku iz predloška (tplStr 1..4) i kotao i
-    const izlaz = (tplStr, i = 0) => tplStr === 1 ? 0 : tplStr === 4 ? 1 + 2 * N : 1 + 2 * i + (tplStr - 2);
+    // izlazna stranica za oznaku iz predloška (tplStr = broj stranice u predlošku) i kotao i
+    const izlaz = (tplStr, i = 0) => tplStr < kPrva ? tplStr - 1
+      : tplStr <= kZadnja ? (kPrva - 1) + i * kBroj + (tplStr - kPrva)
+      : (kPrva - 1) + N * kBroj + (tplStr - kZadnja - 1);
     const P = k => pozicije[k];
 
     /* --- crtanje teksta --- */
@@ -142,7 +147,7 @@
 
     /* --- posljednja stranica: napomene, saglasnost, ovjera --- */
     {
-      const s = P("N:s"), e = P("N:e"), pg = pages[ukupno - 1];
+      const s = P("N:s"), e = P("N:e"), pg = pages[izlaz(s[2])];
       const nap = ocisti(zapis.napomene);
       if (nap) {
         const h = 46.2, sz = 9.5, red = prelomi(nap, sz, e[0] - s[0] - 8).slice(0, 4);
@@ -153,8 +158,7 @@
       const d = ov.datum ? ov.datum.split("-").reverse().join(".") + "." : datum;
       linija("ov", 1, d, 0);
       linija("ov", 2, ov.ime, 0);
-      linija("ov", 3, ov.funkcija, 0);
-      const ls = P("L:ov:4:s"), le = P("L:ov:4:e");
+      const ls = P("L:ov:3:s"), le = P("L:ov:3:e");
       tekst(pg, "poslano elektronski (online upitnik)", ls[0] + 1, le[1] + 1.6, 8, SIVA);
       // M.P. polje: desni donji ugao = M:e, širina 3,6 cm, visina 2,6 cm
       const me = P("M:e"), mw = 3.6 * 72 / 2.54, mh = 2.6 * 72 / 2.54, mx = me[0] - mw;

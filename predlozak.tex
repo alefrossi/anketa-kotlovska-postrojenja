@@ -95,6 +95,8 @@
 }
  {\endxltabular\par}
 \newcommand{\q}[3]{\setq{#1}\textbf{\textcolor{naslov}{#1}} & #2 & \setq{#1}#3\\[9pt]}
+% red sa zasebnim ključem (#1) i prikazanim brojem (#2) – za pitanje 4.10 a/b/c
+\newcommand{\qq}[4]{\setq{#1}\textbf{\textcolor{naslov}{#2}} & #3 & \setq{#1}#4\\[9pt]}
 
 \begin{document}
 
@@ -205,6 +207,12 @@ Popunjavanje upitnika traje približno 15 minuta. Unaprijed se zahvaljujemo na s
 \q{4.7}{Sadržaj ukupnog i sagorivog sumpora u gorivu (\%)}{Ukupni: \crta[1.8cm]\hfill Sagorivi: \crta[1.8cm]}
 \q{4.8}{Toplotna snaga ostvarena korištenjem goriva (kW ili MW)}{\polje}
 \q{4.9}{Način skladištenja uglja}{\opt{Otvoreni depo}\opt{Natkriveni depo}\optw{Zatvoreni depo / bunker}\optw{Drugo: \crta[4cm]}}
+\qq{4.10a}{4.10}{U skladu s tehnološkom postavkom Vašeg proizvodnog procesa, da li je moguće uvođenje zamjenskog goriva, odnosno djelimična ili potpuna supstitucija Vašeg primarnog goriva, i u kojoj mjeri?}
+ {\textit{a) Mogućnost supstitucije:}\par
+  \opt{Da, potpuna}\opt{Da, djelimična}\opt{Ne, nije moguće}\opt{Nije razmatrano}\par\smallskip
+  \setq{4.10b}\textit{b) Moguće zamjensko gorivo:}\par
+  \optw{Drvna biomasa (sječka, pelet, briket)}\optw{Otpadna biomasa iz vlastite proizvodnje}\opt{Prirodni gas}\opt{Tečno gorivo (lož-ulje, mazut)}\opt{Gorivo iz otpada (RDF)}\opt{Drugo: \crta[2cm]}\par\smallskip
+  \setq{4.10c}\textit{c) Udio supstitucije (\% toplotne energije goriva):}\par\polje}
 \end{pitanja}
 
 \clearpage
@@ -224,7 +232,6 @@ Popunjavanje upitnika traje približno 15 minuta. Unaprijed se zahvaljujemo na s
 \setq{ov}\begin{tabularx}{\linewidth}{@{}l X@{}}
 Datum popunjavanja: & \crta[4.6cm]\\[12pt]
 Ime i prezime: & \crta[4.6cm]\\[12pt]
-Funkcija: & \crta[4.6cm]\\[12pt]
 Potpis odgovorne osobe: & \crta[4.6cm]\\
 \end{tabularx}
 \end{minipage}\hfill
