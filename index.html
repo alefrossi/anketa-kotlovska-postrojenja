@@ -189,7 +189,13 @@ const $=(s,r=document)=>r.querySelector(s);
 const h=(t,a={},...k)=>{const e=document.createElement(t);for(const[x,v]of Object.entries(a)){if(v==null||v===false)continue;if(x==="class")e.className=v;else if(x.startsWith("on"))e.addEventListener(x.slice(2),v);else e.setAttribute(x,v===true?"":v)}for(const c of k.flat())if(c!=null)e.append(c.nodeType?c:document.createTextNode(c));return e};
 const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}},del(k){try{localStorage.removeItem(k)}catch{}}};
 // ID firme iz personalizovanog linka (?f=F001) – povezuje odgovor sa registrom firmi
-const ID_FIRME=(()=>{const v=(new URLSearchParams(location.search).get("f")||"").replace(/[^A-Za-z0-9-]/g,"").slice(0,20);if(v)ls.set("idFirme",v);return v||ls.get("idFirme")||"";})();
+// Zapamćeni ID važi samo za započeti (nesnimljeni) upitnik iste firme; bez linka i bez nacrta se briše,
+// da se odgovor nikad ne pripiše pogrešnoj firmi.
+const ID_FIRME=(()=>{const v=(new URLSearchParams(location.search).get("f")||"").replace(/[^A-Za-z0-9-]/g,"").slice(0,20);
+  if(v){ls.set("idFirme",v);return v}
+  let nacrt=false;try{nacrt=!!localStorage.getItem("upitnik_kotlovi_nacrt")}catch(e){}
+  if(!nacrt){ls.del("idFirme");return""}
+  return ls.get("idFirme")||"";})();
 function toast(m){const t=$("#toast");t.textContent=m;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,3500)}
 const sifra=()=>"KP-"+new Date().getFullYear()+"-"+Math.random().toString(36).slice(2,7).toUpperCase();
 const clean=o=>(o||"").replace(/^\*/,"");
@@ -367,7 +373,7 @@ async function posalji(btn){
   if(!provjeri())return;
   btn.disabled=true;btn.textContent="Šaljem…";
   const r={id:sifra(),idFirme:ID_FIRME,poslano:new Date().toISOString(),firma:st.firma,kotlovi:st.kotlovi,napomene:st.napomene||"",saglasnost:true,ovjera:st.ovjera};
-  try{await Store.save(r);ls.del(DK);st={firma:{},kotlovi:[{}],napomene:"",saglasnost:false,ovjera:{}};sent=r;renderForm();window.scrollTo({top:0})}
+  try{await Store.save(r);ls.del(DK);ls.del("idFirme");st={firma:{},kotlovi:[{}],napomene:"",saglasnost:false,ovjera:{}};sent=r;renderForm();window.scrollTo({top:0})}
   catch(e){btn.disabled=false;btn.textContent="Pošalji upitnik";toast("Slanje nije uspjelo. Provjerite internet vezu i pokušajte ponovo; uneseni podaci su sačuvani.")}
 }
 
