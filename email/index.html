@@ -1,5 +1,28 @@
-<!DOCTYPE html><html lang="bs"><head><meta name="robots" content="noindex"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Poziv – anketni upitnik</title></head>
-<body style="margin:0;padding:0;background:#EEEEF4;">
+<!DOCTYPE html><html lang="bs"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mail za firme – upitnik kotlovska postrojenja</title>
+<link rel="icon" href="../favicon-32.png">
+<style>
+body{margin:0;background:#EEEEF4;font-family:Georgia,'Times New Roman',serif;color:#222}
+.alat{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid #D6D6E4;box-shadow:0 2px 6px rgba(0,0,80,.06)}
+.alat .in{max-width:640px;margin:0 auto;padding:12px 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.alat label{font-size:14px}
+.alat input{font:inherit;font-size:15px;padding:7px 10px;border:1px solid #9a9ab8;border-radius:4px;min-width:200px;flex:1}
+.alat button,.alat a.btn{font:inherit;font-size:14px;font-weight:bold;padding:8px 14px;border-radius:4px;border:1px solid #00007F;cursor:pointer;text-decoration:none}
+.alat button{background:#00007F;color:#fff}
+.alat a.btn{background:#fff;color:#00007F}
+.alat .info{width:100%;font-size:12.5px;color:#555;line-height:1.45}
+.ok{color:#0a7a2f;font-weight:bold;font-size:13px;display:none}
+#mail:focus{outline:2px dashed #9a9ab8;outline-offset:-6px}
+</style></head><body>
+<div class="alat"><div class="in">
+<label for="u">Vaše ime i prezime:</label>
+<input id="u" type="text" placeholder="npr. Emina Karzić" autocomplete="name">
+<button type="button" id="k">Kopiraj mail</button>
+<a class="btn" href="../predlozak.pdf" download="Anketni upitnik – kotlovska postrojenja.pdf">PDF za prilog</a>
+<span class="ok" id="ok">Kopirano ✓ Zalijepite u novi Gmail mail (Ctrl+V).</span>
+<div class="info">Upišite ime i prezime: ono se pojavljuje u potpisu. Bilo koji dio teksta ispod možete i direktno izmijeniti klikom na njega (npr. „Poštovani, [naziv firme]“). Zatim kliknite <b>Kopiraj mail</b>, otvorite novi mail u Gmailu na računaru i zalijepite. Kao prilog dodajte PDF upitnik (dugme iznad) i službeni dopis.</div>
+</div></div>
+<div id="mail" contenteditable="true" spellcheck="false">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#EEEEF4;">
 <tr><td align="center" style="padding:28px 12px;">
 <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:600px;max-width:600px;background:#FFFFFF;border:1px solid #D6D6E4;border-radius:6px;font-family:Georgia,'Times New Roman',serif;color:#222222;">
@@ -51,7 +74,7 @@
     S poštovanjem,<br><br>
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
       <td valign="top" width="50%" style="font-size:14px;line-height:20px;padding-right:10px;">
-        <b>Belma Hodžić</b><br>studentica master studija<br>smjer Energetika i KGH tehnika<br>Mašinski fakultet Sarajevo
+        <b><span id="ime">Ime i prezime</span></b><br>studentica master studija<br>smjer Energetika i KGH tehnika<br>Mašinski fakultet Sarajevo
       </td>
       <td valign="top" width="50%" style="font-size:14px;line-height:20px;border-left:2px solid #00007F;padding-left:12px;">
         <b>Red. prof. dr Nihad Hodžić</b><br>voditelj projekta<br>Tel.: +387 (0)33 729 800<br>GSM: +387 (0)61 189 792
@@ -65,4 +88,21 @@
   </td></tr>
 </table>
 </td></tr></table>
-</body></html>
+</div>
+<script>
+const u=document.getElementById('u'),ime=document.getElementById('ime'),mail=document.getElementById('mail'),ok=document.getElementById('ok');
+function postavi(){ime.textContent=u.value.trim()||'Ime i prezime';try{localStorage.setItem('ime-mail',u.value)}catch(e){}}
+try{const v=localStorage.getItem('ime-mail');if(v){u.value=v}}catch(e){}
+postavi();u.addEventListener('input',postavi);
+document.getElementById('k').addEventListener('click',async()=>{
+  if(!u.value.trim()){u.focus();u.style.borderColor='#c00';return}
+  u.style.borderColor='';
+  const c=mail.cloneNode(true);c.removeAttribute('contenteditable');c.removeAttribute('id');
+  const html=c.outerHTML,txt=mail.innerText;
+  let gotovo=false;
+  try{if(window.ClipboardItem&&navigator.clipboard&&navigator.clipboard.write){await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([html],{type:'text/html'}),'text/plain':new Blob([txt],{type:'text/plain'})})]);gotovo=true}}catch(e){}
+  if(!gotovo){const s=getSelection(),r=document.createRange();r.selectNodeContents(mail);s.removeAllRanges();s.addRange(r);try{gotovo=document.execCommand('copy')}catch(e){}s.removeAllRanges()}
+  ok.textContent=gotovo?'Kopirano ✓ Zalijepite u novi Gmail mail (Ctrl+V).':'Označite mail (Ctrl+A unutar teksta) i kopirajte ručno (Ctrl+C).';
+  ok.style.display='inline';setTimeout(()=>ok.style.display='none',6000);
+});
+</script></body></html>
