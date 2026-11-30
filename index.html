@@ -188,6 +188,8 @@ const KOTAO = [["2. Podaci o kotlovskom postrojenju",S2],["3. Tehnologija sagori
 const $=(s,r=document)=>r.querySelector(s);
 const h=(t,a={},...k)=>{const e=document.createElement(t);for(const[x,v]of Object.entries(a)){if(v==null||v===false)continue;if(x==="class")e.className=v;else if(x.startsWith("on"))e.addEventListener(x.slice(2),v);else e.setAttribute(x,v===true?"":v)}for(const c of k.flat())if(c!=null)e.append(c.nodeType?c:document.createTextNode(c));return e};
 const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}},del(k){try{localStorage.removeItem(k)}catch{}}};
+// ID firme iz personalizovanog linka (?f=F001) – povezuje odgovor sa registrom firmi
+const ID_FIRME=(()=>{const v=(new URLSearchParams(location.search).get("f")||"").replace(/[^A-Za-z0-9-]/g,"").slice(0,20);if(v)ls.set("idFirme",v);return v||ls.get("idFirme")||"";})();
 function toast(m){const t=$("#toast");t.textContent=m;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,3500)}
 const sifra=()=>"KP-"+new Date().getFullYear()+"-"+Math.random().toString(36).slice(2,7).toUpperCase();
 const clean=o=>(o||"").replace(/^\*/,"");
@@ -240,7 +242,7 @@ function nazivPdf(r){ return `${r.id}.pdf`; }
 /* ravni redovi za Google Sheet: kolona = "broj pitanja + tekst" */
 const fmtV0=v=>v==null?"":Array.isArray(v)?v.filter(Boolean).join(" / "):typeof v==="object"?Object.entries(v).map(([k,x])=>x===true?k:k+" "+x).join("; "):String(v);
 function flatFirma(r){return {"Šifra":r.id,"Vrijeme slanja":r.poslano,...Object.fromEntries(S1.map(f=>[f.k+" "+f.q,fmtV0(r.firma[f.k])])),
-  "Broj upisanih kotlova":r.kotlovi.length,"5. Dodatne napomene":r.napomene,"Popunio/la":r.ovjera.ime||"","Datum popunjavanja":r.ovjera.datum||"","Saglasnost":"DA"}}
+  "Broj upisanih kotlova":r.kotlovi.length,"5. Dodatne napomene":r.napomene,"Popunio/la":r.ovjera.ime||"","Datum popunjavanja":r.ovjera.datum||"","Saglasnost":"DA","ID firme":r.idFirme||""}}
 function flatKotlovi(r){return r.kotlovi.map((k,i)=>({"Šifra":r.id,"Privredni subjekt":r.firma["1.1"]||"","Kotao br.":i+1,
   ...Object.fromEntries([...S2,...S3,...S4].filter(f=>!(f.plant&&i>0)).map(f=>[f.k+" "+(f.col||f.q),fmtV0(k[f.k])]))}))}
 
@@ -364,7 +366,7 @@ function provjeri(){
 async function posalji(btn){
   if(!provjeri())return;
   btn.disabled=true;btn.textContent="Šaljem…";
-  const r={id:sifra(),poslano:new Date().toISOString(),firma:st.firma,kotlovi:st.kotlovi,napomene:st.napomene||"",saglasnost:true,ovjera:st.ovjera};
+  const r={id:sifra(),idFirme:ID_FIRME,poslano:new Date().toISOString(),firma:st.firma,kotlovi:st.kotlovi,napomene:st.napomene||"",saglasnost:true,ovjera:st.ovjera};
   try{await Store.save(r);ls.del(DK);st={firma:{},kotlovi:[{}],napomene:"",saglasnost:false,ovjera:{}};sent=r;renderForm();window.scrollTo({top:0})}
   catch(e){btn.disabled=false;btn.textContent="Pošalji upitnik";toast("Slanje nije uspjelo. Provjerite internet vezu i pokušajte ponovo; uneseni podaci su sačuvani.")}
 }
